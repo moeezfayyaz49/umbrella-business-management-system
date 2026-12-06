@@ -1,4 +1,4 @@
-import { Box, Typography, Button, TextField, InputAdornment } from '@mui/material';
+import { Box, Typography, Button, TextField, InputAdornment, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import { useState } from 'react';
@@ -6,6 +6,7 @@ import { Dayjs } from 'dayjs';
 import { ExpenseList } from '../../features/expenses/components/ExpenseList';
 import { ExpenseFormDialog } from '../../features/expenses/components/ExpenseFormDialog';
 import { useExpenses } from '../../features/expenses/hooks/useExpenses';
+import { useExpenseCategories } from '../../features/expenses/hooks/useExpenseCategories';
 import { useCreateExpense, useUpdateExpense, useDeleteExpense } from '../../features/expenses/hooks/useExpenseMutations';
 import { DateDurationFilter } from '../../components/common/DateDurationFilter';
 import { isDateWithinRange } from '../../utils/dateFilters';
@@ -14,6 +15,7 @@ import type { ExpenseFormInputs } from '../../features/expenses/schemas';
 
 export const Expenses = () => {
   const { data: expenses, isLoading } = useExpenses();
+  const { data: categories } = useExpenseCategories();
   const createMutation = useCreateExpense();
   const updateMutation = useUpdateExpense();
   const deleteMutation = useDeleteExpense();
@@ -23,6 +25,7 @@ export const Expenses = () => {
   const [startDate, setStartDate] = useState<Dayjs | null>(null);
   const [endDate, setEndDate] = useState<Dayjs | null>(null);
   const [searchDescription, setSearchDescription] = useState('');
+  const [filterCategory, setFilterCategory] = useState('');
 
   const handleOpenDialog = (expense?: Expense) => {
     setEditingExpense(expense);
@@ -54,6 +57,9 @@ export const Expenses = () => {
 
   const filteredExpenses = expenses?.filter(expense => {
     if (!isDateWithinRange(expense.date, startDate, endDate)) {
+      return false;
+    }
+    if (filterCategory && expense.category_id !== filterCategory) {
       return false;
     }
     if (searchDescription.trim()) {
@@ -93,6 +99,19 @@ export const Expenses = () => {
           }}
           sx={{ minWidth: 220 }}
         />
+        <FormControl size="small" sx={{ minWidth: 180 }}>
+          <InputLabel>Filter by Category</InputLabel>
+          <Select
+            value={filterCategory}
+            label="Filter by Category"
+            onChange={(e) => setFilterCategory(e.target.value)}
+          >
+            <MenuItem value=""><em>All Categories</em></MenuItem>
+            {categories?.map(cat => (
+              <MenuItem key={cat.id} value={cat.id}>{cat.name}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         <DateDurationFilter
           startDate={startDate}
           endDate={endDate}
