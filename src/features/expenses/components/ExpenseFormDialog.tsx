@@ -112,6 +112,7 @@ export const ExpenseFormDialog = ({ open, onClose, onSubmit, initialData }: Prop
       'new-other': { name: 'Other', description: 'Miscellaneous expenses' },
       'new-home-expense': { name: 'Home Expense', description: 'Personal / household expenses' },
       'new-business-expense': { name: 'Business Expense', description: 'Business-related expenses' },
+      'new-factory-expense': { name: 'Factory Expense', description: 'Factory-related expenses' },
     };
 
     const pending = pendingCategories[data.category_id];
@@ -155,6 +156,9 @@ export const ExpenseFormDialog = ({ open, onClose, onSubmit, initialData }: Prop
               )}
               {!isCategoriesLoading && !hasCategory('Business Expense') && (
                 <MenuItem value="new-business-expense">Business Expense</MenuItem>
+              )}
+              {!isCategoriesLoading && !hasCategory('Factory Expense') && (
+                <MenuItem value="new-factory-expense">Factory Expense</MenuItem>
               )}
               {!isCategoriesLoading && !hasCategory('Other') && (
                 <MenuItem value="new-other">Other</MenuItem>
